@@ -303,28 +303,28 @@
   }
 }
 
-/* Desktop homepage spacing keeps shopping sections closer together. */
+/* Desktop homepage spacing between sections. */
 @media (min-width: 1024px) {
   #main-content > .hero-viewport ~ #categories {
-    padding-block: 72px;
+    padding-block: 84px;
   }
   #main-content > .hero-viewport ~ #shop-by-concern {
-    padding-bottom: 72px;
+    padding-bottom: 84px;
   }
   #main-content > .hero-viewport ~ #featured {
-    padding-bottom: 88px;
+    padding-bottom: 100px;
   }
   #main-content > .hero-viewport ~ section[aria-label="Popular brands"] {
-    margin-block: 64px;
+    margin-block: 76px;
   }
   #main-content > .hero-viewport ~ #bundle + section {
-    padding-block: 72px 28px;
+    padding-block: 84px 36px;
   }
   #main-content > .hero-viewport ~ #reviews > div {
-    padding-block: 36px;
+    padding-block: 40px 44px;
   }
   #main-content > .hero-viewport ~ #visit > div {
-    padding-block: 40px 72px;
+    padding-block: 44px 72px;
   }
   #main-content > .hero-viewport ~ #visit > div > div > div:first-child {
     justify-content: flex-start;
