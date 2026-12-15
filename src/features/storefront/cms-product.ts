@@ -1,6 +1,12 @@
 import { reviewNewestFirst } from "./review-date";
 import type { Product } from "./catalog";
 import type { CmsRecord } from "./cms-context";
+type BundleItemData = {
+  name: string;
+  shade: string;
+  price: number;
+  image: { url: string; alt?: string; decorative?: boolean };
+};
 export function toProduct(record: CmsRecord, records: CmsRecord[]): Product {
   const data = record.data,
     brand = records.find((r) => r.id === data["brandId"]),
@@ -54,7 +60,11 @@ export function toProduct(record: CmsRecord, records: CmsRecord[]): Product {
       ? {
           bundle: {
             compareAt: first?.compareAt ?? first?.price ?? 0,
-            items: data["bundleItems"].map((item: any) => ({ ...item, image: item.image.url })),
+            items: (data["bundleItems"] as BundleItemData[]).map((item) => ({
+              ...item,
+              image: item.image.url,
+              alt: item.image.decorative ? "" : item.image.alt || item.name,
+            })),
           },
         }
       : {}),

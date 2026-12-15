@@ -7,8 +7,6 @@ import { useSectionContent } from "../cms-context";
 import { REVIEWS, STORE } from "../store-info";
 
 function Stars({ count, total = 5 }: { count: number; total?: number }) {
-  const content = useSectionContent("reviews");
-
   return (
     <p aria-label={`${count} out of ${total} stars`}>
       {Array.from({ length: total }, (_, i) => (
@@ -54,6 +52,7 @@ function ReviewCard({
 
 export function Reviews() {
   const records = useCms();
+  const content = useSectionContent("reviews");
   const liveReviews = records
     .filter((record) => record.kind === "reviews" && !record.data["productId"])
     .map((record) => ({
@@ -61,11 +60,12 @@ export function Reviews() {
       name: record.data["author"] as string,
       stars: record.data["rating"] as number,
       text: record.data["text"] as string,
-      meta: record.data["sample"] ? "Sample review" : "Customer review",
+      meta: record.data["sample"]
+        ? content.text("text-sample", "Sample review")
+        : content.text("text-customer", "Customer review"),
     }))
     .sort(reviewNewestFirst);
   const marquee = records.length ? [...liveReviews, ...liveReviews] : MARQUEE_HALF;
-  const content = useSectionContent("reviews");
 
   return (
     <section id="reviews" className="overflow-x-clip bg-background">
@@ -74,7 +74,7 @@ export function Reviews() {
           <div>
             <h2 className="font-display text-3xl font-medium sm:text-5xl">
               {content.text("text-1", "Loved in")}
-              {STORE.city}
+              {content.text("text-city", STORE.city).trim()}
             </h2>
           </div>
           <div className="flex items-end gap-4">

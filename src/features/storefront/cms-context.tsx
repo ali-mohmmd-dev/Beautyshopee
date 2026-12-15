@@ -59,6 +59,12 @@ export function useSectionContent(section: string) {
       );
       return item?.image?.url || global?.value || fallback;
     },
+    imageAlt(key: string, fallback: string) {
+      const item = blocks.find(
+        (block: { key: string }) => block.key === section + "." + key,
+      ) as { image?: { decorative?: boolean; alt?: string } } | undefined;
+      return item?.image?.decorative ? "" : item?.image?.alt || fallback;
+    },
     items(key: string, fallback: any[]) {
       return blocks.find((block: any) => block.key === section + "." + key)?.items ?? fallback;
     },

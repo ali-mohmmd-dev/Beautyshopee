@@ -1,27 +1,35 @@
 "use client";
 
-import { useCms } from "../cms-context";
+import { useCms, useSectionContent } from "../cms-context";
 import Image from "next/image";
 import Link from "next/link";
 
 const brandLogos = [
-  { name: "Maybelline New York", image: "/brands/maybelline-new-york.svg" },
-  { name: "NIVEA", image: "/brands/nivea.svg" },
-  { name: "Garnier", image: "/brands/garnier.svg" },
+  { slug: "maybelline-new-york", name: "Maybelline New York" },
+  { slug: "nivea", name: "NIVEA" },
+  { slug: "garnier", name: "Garnier" },
 ];
 
 export function PopularBrands() {
   const records = useCms();
+  const content = useSectionContent("popular-brands");
   const featuredBrands = records
     .filter((record) => record.kind === "brands" && record.data["featured"] && !record.data["sample"])
     .map((record) => ({
       name: record.data["name"] as string,
       image: record.data["logo"]?.url || "",
+      alt: record.data["logo"]?.decorative ? "" : record.data["logo"]?.alt || record.data["name"],
       href: "/brands/" + record.slug,
     }))
     .filter((brand) => Boolean(brand.image));
-  const slides: { name: string; image: string; href?: string }[] =
-    featuredBrands.length ? featuredBrands : brandLogos;
+  const slides: { name: string; image: string; alt: string; href?: string }[] =
+    featuredBrands.length
+      ? featuredBrands
+      : brandLogos.map(({ slug, name }) => ({
+          name: content.text("text-" + slug, name).trim(),
+          image: content.image("image-" + slug, "/brands/" + slug + ".svg"),
+          alt: content.imageAlt("image-" + slug, name),
+        }));
 
   const imageSlides = slides.filter((slide) => Boolean(slide.image));
   if (!imageSlides.length) return null;
@@ -44,14 +52,14 @@ export function PopularBrands() {
                 (duplicate ? "brand-marquee-copy" : "")
               }
             >
-              {loopSlides.map(({ name, image, href }, index) => {
+              {loopSlides.map(({ name, image, alt, href }, index) => {
                 const decorative = duplicate || index >= imageSlides.length;
                 const logo = (
                   <Image
                     src={image}
                     width={240}
                     height={96}
-                    alt={decorative ? "" : name}
+                    alt={decorative ? "" : alt}
                     sizes="(max-width: 640px) 160px, 208px"
                     className="h-20 w-40 object-contain px-3 py-3 sm:h-24 sm:w-52"
                   />

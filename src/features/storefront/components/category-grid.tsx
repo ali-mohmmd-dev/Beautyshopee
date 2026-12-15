@@ -29,7 +29,7 @@ export function CategoryGrid() {
           name: record.data["name"] as string,
           image: record.data["image"].url as string,
           slug: record.slug,
-          alt: record.data["image"].alt as string,
+          alt: record.data["image"].decorative ? "" : (record.data["image"].alt as string),
         }))
     : CATEGORIES.map((item) => {
         const slug = item.name.toLowerCase();

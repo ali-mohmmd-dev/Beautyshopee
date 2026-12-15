@@ -63,7 +63,7 @@ export type Product = {
   }[];
   bundle?: {
     compareAt: number;
-    items: { name: string; shade: string; price: number; image: StaticImageData }[];
+    items: { name: string; shade: string; price: number; image: string | StaticImageData; alt?: string }[];
   };
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSectionContent } from "../cms-context";
+import { useCms, useSectionContent } from "../cms-context";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CATEGORIES } from "../catalog";
@@ -8,6 +8,7 @@ import { useShop } from "../shop-provider";
 
 interface CategoryItem {
   id: string;
+  categorySlug?: string;
   name: string;
   num?: string;
   query: string;
@@ -17,6 +18,7 @@ interface CategoryItem {
 const CATEGORY_ITEMS: CategoryItem[] = [
   ...CATEGORIES.map((c) => ({
     id: c.num,
+    categorySlug: c.name.toLowerCase(),
     name: c.name,
     num: c.num,
     query: c.name === "Looks" ? "look" : c.name.toLowerCase(),
@@ -30,6 +32,7 @@ const CATEGORY_ITEMS: CategoryItem[] = [
 
 export function CategorySlider() {
   const content = useSectionContent("category-slider");
+  const records = useCms();
 
   const { query, setQuery } = useShop();
   const pathname = usePathname();
@@ -42,6 +45,10 @@ export function CategorySlider() {
       <div className="mx-auto flex max-w-7xl items-center px-2 py-1 sm:px-4">
         <div className="flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth px-1 py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CATEGORY_ITEMS.map((item) => {
+            const category = records.find(
+              (record) => record.kind === "categories" && record.slug === item.categorySlug,
+            );
+            const name = category?.data["name"] ?? content.text("text-" + item.id, item.name);
             const isActive =
               pathname === "/products" && query.trim().toLowerCase() === item.query.toLowerCase();
 
@@ -65,14 +72,14 @@ export function CategorySlider() {
                     {item.num}
                   </span>
                 )}
-                <span>{item.name}</span>
+                <span>{name}</span>
                 {item.badge && (
                   <span
                     className={`ml-1 px-1 py-0.5 text-[9px] uppercase ${
                       isActive ? "bg-black text-white" : "bg-white/20 text-white"
                     }`}
                   >
-                    {item.badge}
+                    {content.text("text-" + item.id + "-badge", item.badge)}
                   </span>
                 )}
               </Link>

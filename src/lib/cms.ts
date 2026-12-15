@@ -34,10 +34,16 @@ export const getCms = cache(async () => {
     select: { id: true, kind: true, slug: true, draft: true },
     orderBy: { createdAt: "asc" },
   });
-  return records.map(({ draft, ...record }) => ({
-    ...record,
-    data: draft as Record<string, any>,
-  }));
+  const homepage = records.find((record) => record.kind === "pages" && record.slug === "home");
+  const homepageDraft = homepage?.draft as
+    | { homepageEditor?: { preview?: Record<string, Prisma.JsonObject> } }
+    | undefined;
+  const homepagePreview = homepageDraft?.["homepageEditor"]?.preview;
+  return records.map(({ draft, ...record }) => {
+    const data = { ...(homepagePreview?.[record.id] ?? (draft as Prisma.JsonObject)) };
+    if (record.id === homepage?.id) delete data["homepageEditor"];
+    return { ...record, data };
+  });
 });
 export async function cmsMetadata(slug: string, fallback: Metadata): Promise<Metadata> {
   const records = await getCms();

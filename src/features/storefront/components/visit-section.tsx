@@ -14,7 +14,7 @@ export function VisitSection() {
           <div className="flex flex-col justify-center">
             <h2 id="visit-title" className="font-display text-3xl font-medium sm:text-5xl">
               {content.text("text-0", "Find us in")}
-              {STORE.city}.
+              {content.text("text-city", STORE.city).trim()}.
             </h2>
             <p className="mt-5 max-w-md text-sm font-light leading-[1.4] text-muted-foreground">
               {content.text(

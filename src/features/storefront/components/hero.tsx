@@ -75,7 +75,9 @@ export function Hero() {
   });
   return (
     <section ref={viewport} aria-label={storeName} className="hero-viewport w-full">
-      <h1 className="sr-only">{storeName} — Tropical Charm beauty offers.</h1>
+      <h1 className="sr-only">
+        {content.text("text-heading", storeName + " — Tropical Charm beauty offers.")}
+      </h1>
       <picture ref={artwork} className="hero-artwork">
         <source
           media="(min-width: 768px)"
@@ -84,7 +86,7 @@ export function Hero() {
           width={heroBanner.width}
           height={heroBanner.height}
         />
-        <img {...mobile} className="hero-image" />
+        <img {...mobile} alt={alt} className="hero-image" />
       </picture>
     </section>
   );

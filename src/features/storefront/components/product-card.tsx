@@ -59,7 +59,9 @@ export function ProductCard({
         </Link>
         {product.tag && (
           <span className="pointer-events-none absolute left-2 top-2 bg-card px-2 py-1 text-[9px] font-medium sm:left-3 sm:top-3 sm:px-2.5">
-            {product.tag === "BESTSELLER" ? "Bestseller" : "New"}
+            {product.tag === "BESTSELLER"
+              ? content.text("text-bestseller", "Bestseller")
+              : content.text("text-new", "New")}
           </span>
         )}
         <button
@@ -84,7 +86,7 @@ export function ProductCard({
           </h3>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {product.code}
-            {product.sampleProduct && " · Sample product"}
+            {product.sampleProduct && " · " + content.text("text-sample", "Sample product").trim()}
           </p>
         </div>
         <p className="text-sm">{inr(product.price)}</p>

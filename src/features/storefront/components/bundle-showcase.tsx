@@ -5,7 +5,7 @@ import { useSectionContent } from "../cms-context";
 import Image from "next/image";
 import Link from "next/link";
 import { ParallaxImage } from "./parallax-image";
-import { BUNDLE as FALLBACK_BUNDLE, CATALOG, inr } from "../catalog";
+import { BUNDLE as FALLBACK_BUNDLE, CATALOG, inr, type Product } from "../catalog";
 import { useShop } from "../shop-provider";
 
 export function BundleShowcase() {
@@ -15,7 +15,7 @@ export function BundleShowcase() {
   const records = useCms();
   const catalog = useCatalog(CATALOG);
   const live = catalog.find((product) => product.id === FALLBACK_BUNDLE.id);
-  const BUNDLE = records.length
+  const BUNDLE: (Product & { bundle: NonNullable<Product["bundle"]> }) | null = records.length
     ? live?.bundle
       ? { ...live, bundle: live.bundle }
       : null
@@ -28,7 +28,7 @@ export function BundleShowcase() {
         <ParallaxImage className="absolute inset-0 h-full w-full" speed={0.12}>
           <Image
             src={BUNDLE.image}
-            alt={BUNDLE.name}
+            alt={BUNDLE.cmsImages?.[0]?.decorative ? "" : BUNDLE.cmsImages?.[0]?.alt || BUNDLE.name}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
@@ -56,7 +56,7 @@ export function BundleShowcase() {
             <li key={item.name} className="flex items-center gap-4 py-4">
               <Image
                 src={item.image}
-                alt={item.name}
+                alt={item.alt ?? item.name}
                 width={48}
                 height={48}
                 loading="lazy"
