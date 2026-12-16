@@ -1,46 +1,47 @@
 "use client";
-import { useState } from "react";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import type { Product } from "../catalog";
+import { variantName, variantPrimaryImage, type ProductVariant } from "../product-variants";
 import { useShop } from "../shop-provider";
-import { inr, type Product } from "../catalog";
-export function VariantPicker({ product }: { product: Product }) {
+
+export function VariantPicker({ product, variant }: { product: Product; variant: ProductVariant }) {
   const variants = product.cmsVariants ?? [];
-  const [sku, setSku] = useState(variants[0]?.sku ?? "");
-  const variant = variants.find((v) => v.sku === sku) ?? variants[0];
+  const track = useRef<HTMLUListElement>(null);
+  const current = useRef<HTMLLIElement>(null);
   const { add, openCart } = useShop();
-  if (!variant) return null;
+
+  useEffect(() => {
+    const row = track.current;
+    const card = current.current;
+    if (!row || !card) return;
+    const rowBounds = row.getBoundingClientRect();
+    const cardBounds = card.getBoundingClientRect();
+    if (cardBounds.left < rowBounds.left) row.scrollLeft += cardBounds.left - rowBounds.left;
+    if (cardBounds.right > rowBounds.right) row.scrollLeft += cardBounds.right - rowBounds.right;
+  }, [variant.sku]);
+
+  function scroll(direction: number) {
+    const row = track.current;
+    const item = row?.firstElementChild;
+    if (!row || !item) return;
+    row.scrollBy({
+      left:
+        direction *
+        (item.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap)),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+
   return (
-    <div className="space-y-4">
-      {variants.length > 1 && (
-        <label className="block text-sm">
-          Choose an option
-          <select
-            value={sku}
-            onChange={(event) => setSku(event.target.value)}
-            className="mt-2 w-full border bg-background p-3"
-          >
-            {variants.map((item) => (
-              <option key={item.sku} value={item.sku}>
-                {item.options.map((option) => option.name + ": " + option.value).join(" · ") ||
-                  item.sku}
-                {item.unit !== "none" ? " · " + item.netQuantity + " " + item.unit : ""} —{" "}
-                {inr(item.price)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="flex justify-between text-sm">
-        <span>
-          {variant.unit !== "none"
-            ? "Net quantity " + variant.netQuantity + " " + variant.unit
-            : ""}
-        </span>
-        <strong>{inr(variant.price)}</strong>
-      </div>
-      {variant.image.url && (
-        <img src={variant.image.url} alt={variant.image.alt} className="size-24 object-cover" />
-      )}
+    <div>
       <button
+        type="button"
         disabled={variant.stock <= 0}
         onClick={() => {
           add(variant.sku);
@@ -50,6 +51,78 @@ export function VariantPicker({ product }: { product: Product }) {
       >
         {variant.stock > 0 ? "Add to cart" : "Out of stock"}
       </button>
+      {variants.length > 1 && (
+        <section className="mt-4 min-w-0" aria-labelledby="product-variants-title">
+          <div className="flex items-center justify-between">
+            <h2 id="product-variants-title" className="text-sm font-medium">
+              Variants
+            </h2>
+            {variants.length > 5 && (
+              <div className="flex">
+                <button
+                  type="button"
+                  className="touch-target"
+                  aria-label="Previous variant"
+                  aria-controls="product-variants"
+                  onClick={() => scroll(-1)}
+                >
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="touch-target"
+                  aria-label="Next variant"
+                  aria-controls="product-variants"
+                  onClick={() => scroll(1)}
+                >
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+          <ul
+            id="product-variants"
+            ref={track}
+            className="mt-2 flex w-full min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain"
+          >
+            {variants.map((item, index) => {
+              const selected = variant.sku === item.sku;
+              const label = variantName(item) || `Variant ${index + 1}`;
+              const image = variantPrimaryImage(item)?.url || product.image;
+              return (
+                <li
+                  key={item.sku}
+                  ref={selected ? current : undefined}
+                  className="w-[calc((100%-2rem)/5)] shrink-0 snap-start"
+                >
+                  <Link
+                    aria-current={selected ? "page" : undefined}
+                    href={{ pathname: "/products/" + product.id, query: { variant: item.sku } }}
+                    scroll={false}
+                    prefetch={false}
+                    className="block text-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2"
+                  >
+                    <div
+                      className={`relative aspect-square bg-secondary ${selected ? "ring-2 ring-inset ring-foreground" : ""}`}
+                    >
+                      {image && (
+                        <Image
+                          src={image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1280px) 112px, (min-width: 1024px) 10vw, 20vw"
+                          className="object-cover p-0.5"
+                        />
+                      )}
+                    </div>
+                    <span className="mt-1 block break-words">{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

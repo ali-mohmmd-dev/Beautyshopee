@@ -11,8 +11,12 @@ import { ProductActions } from "@/features/storefront/components/product-actions
 import { ProductImageSlider } from "@/features/storefront/components/product-image-slider";
 import { ProductReviews } from "@/features/storefront/components/product-reviews";
 import { ProductSlider } from "@/features/storefront/components/product-slider";
+import { productVariantImages, variantName } from "@/features/storefront/product-variants";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string | string[] }>;
+};
 
 export async function generateStaticParams() {
   return CATALOG.map(({ id }) => ({ slug: id }));
@@ -42,8 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const slug = (await params).slug;
+export default async function ProductPage({ params, searchParams }: Props) {
+  const [{ slug }, { variant: variantSku }] = await Promise.all([params, searchParams]);
   const records = await getCms();
   const record = records.find((item) => item.kind === "products" && item.slug === slug);
   const catalog = records.length
@@ -51,7 +55,11 @@ export default async function ProductPage({ params }: Props) {
     : CATALOG;
   const product = catalog.find((item) => item.id === slug);
   if (!product) notFound();
+  const variant =
+    product.cmsVariants?.find(({ sku }) => sku === variantSku) ?? product.cmsVariants?.[0];
+  const label = variant && variantName(variant);
   const { bundle } = product;
+  const compareAt = variant ? variant.compareAt : bundle?.compareAt;
   const otherProducts = catalog.filter(({ id }) => id !== product.id);
   const sameBrand = product.brand
     ? otherProducts.filter(({ brand }) => brand === product.brand).slice(0, 3)
@@ -72,23 +80,28 @@ export default async function ProductPage({ params }: Props) {
       </Link>
       <div className="mt-2 grid items-start gap-5 sm:mt-6 sm:gap-8 lg:grid-cols-2 lg:gap-16">
         <ProductImageSlider
-          key={product.id}
+          key={variant?.sku ?? product.id}
           image={product.image}
-          images={product.cmsImages}
+          images={productVariantImages(product, variant)}
           name={product.name}
         />
-        <section className="lg:py-8">
+        <section className="min-w-0 lg:py-8">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {product.code}
+            {variant?.sku ?? product.code}
             {product.sampleProduct && " · Sample product"}
             {product.tag && ` · ${product.tag === "NEW" ? "New" : "Bestseller"}`}
           </p>
           <h1 className="mt-2 font-display text-3xl font-medium sm:mt-4 sm:text-6xl">
             {product.name}
+            {label && product.cmsVariants && product.cmsVariants.length > 1 && (
+              <span className="mt-2 block text-xl sm:text-2xl">{label}</span>
+            )}
           </h1>
           <div className="mt-2 flex items-baseline gap-3 sm:mt-4">
-            <p className="font-display text-3xl">{inr(product.price)}</p>
-            {bundle && <del className="text-sm text-muted-foreground">{inr(bundle.compareAt)}</del>}
+            <p className="font-display text-3xl">{inr(variant?.price ?? product.price)}</p>
+            {compareAt != null && (
+              <del className="text-sm text-muted-foreground">{inr(compareAt)}</del>
+            )}
           </div>
           <p className="mt-3 max-w-md text-base font-light text-muted-foreground sm:mt-6">
             {product.description}
@@ -106,8 +119,8 @@ export default async function ProductPage({ params }: Props) {
             </div>
           )}
           <div className="mt-5 sm:mt-8">
-            {product.cmsVariants?.length ? (
-              <VariantPicker product={product} />
+            {variant ? (
+              <VariantPicker product={product} variant={variant} />
             ) : (
               <ProductActions id={product.id} name={product.name} />
             )}

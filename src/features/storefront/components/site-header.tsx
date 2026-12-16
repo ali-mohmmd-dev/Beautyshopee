@@ -10,6 +10,7 @@ import { Heart, Menu, Minus, Plus, Search, ShoppingBag, Trash2, X } from "lucide
 import { CATALOG, inr } from "../catalog";
 import { STORE } from "../store-info";
 import { useShop } from "../shop-provider";
+import { variantName, variantPrimaryImage } from "../product-variants";
 import { cn } from "@/lib/utils";
 import { CategorySlider } from "@/features/storefront/components/category-slider";
 
@@ -283,15 +284,13 @@ function CartDrawer() {
           product.id === line.id || product.cmsVariants?.some((variant) => variant.sku === line.id),
       );
       const variant = found?.cmsVariants?.find((variant) => variant.sku === line.id);
+      const name = variant && variantName(variant);
       const product = found
         ? {
             ...found,
+            image: (variant && variantPrimaryImage(variant)?.url) || found.image,
             price: variant?.price ?? found.price,
-            name:
-              found.name +
-              (variant?.options.length
-                ? " · " + variant.options.map((option) => option.value).join(" / ")
-                : ""),
+            name: name ? found.name + " · " + name : found.name,
           }
         : undefined;
       return product ? { line, product } : null;

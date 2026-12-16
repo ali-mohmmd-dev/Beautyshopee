@@ -7,6 +7,8 @@ import CategoryPage from "@/app/categories/[slug]/page";
 import { CmsProvider, type CmsRecord } from "@/features/storefront/cms-context";
 import { StorefrontShell } from "@/features/storefront/components/storefront-shell";
 import { getCms } from "@/lib/cms";
+import { toProduct } from "@/features/storefront/cms-product";
+import { productVariantImages } from "@/features/storefront/product-variants";
 
 // Vitest loads JPEGs as URLs. Next.js supplies dimensions and image optimization.
 vi.mock("@/lib/cms", () => ({
@@ -61,6 +63,7 @@ describe("Product pages", () => {
   it("filters the catalog and keeps the cart when moving to a product detail page", async () => {
     const detailPage = await ProductPage({
       params: Promise.resolve({ slug: "silk-lip-oil" }),
+      searchParams: Promise.resolve({}),
     });
     const { rerender } = render(
       <StorefrontShell>
@@ -84,6 +87,66 @@ describe("Product pages", () => {
 
     const cart = within(screen.getByRole("dialog", { name: "Cart" }));
     expect(cart.getByText("Cart (2)")).toBeInTheDocument();
+  });
+
+  it("opens a variant link with its own photos and adds the selected variant to the cart", async () => {
+    const photo = (url: string) => ({
+      url,
+      alt: url,
+      caption: "",
+      imageText: "",
+      decorative: false,
+    });
+    const primary = photo("/lip-oil.webp");
+    const variants = ["Clear", "Pink", "Mauve", "Berry", "Rose", "Cherry"].map((name, index) => ({
+      sku: name.toLowerCase(),
+      name,
+      options: [],
+      price: 500 + index * 10,
+      stock: 1,
+      images: [photo(`/${name.toLowerCase()}.webp`), photo(`/${name.toLowerCase()}-detail.webp`)],
+    }));
+    const record: CmsRecord = {
+      id: "lip-oil-record",
+      kind: "products",
+      slug: "lip-oil",
+      data: { name: "Lip Oil", images: [primary], variants },
+    };
+
+    const product = toProduct(record, []);
+    expect(productVariantImages(product, product.cmsVariants?.[5]).map(({ url }) => url)).toEqual([
+      "/lip-oil.webp",
+      "/cherry.webp",
+      "/cherry-detail.webp",
+    ]);
+
+    vi.mocked(getCms).mockResolvedValueOnce([record]);
+    const detailPage = await ProductPage({
+      params: Promise.resolve({ slug: "lip-oil" }),
+      searchParams: Promise.resolve({ variant: "cherry" }),
+    });
+    render(
+      <CmsProvider records={[record]}>
+        <StorefrontShell>{detailPage}</StorefrontShell>
+      </CmsProvider>,
+    );
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Cherry");
+    expect(
+      within(screen.getByRole("region", { name: "Product images" })).getByText("1 / 3"),
+    ).toBeInTheDocument();
+    const slider = within(screen.getByRole("region", { name: "Variants" }));
+    expect(slider.getAllByRole("link")).toHaveLength(6);
+    expect(slider.getByRole("link", { name: "Cherry" })).toHaveAttribute("aria-current", "page");
+    expect(slider.getByRole("link", { name: "Pink" })).toHaveAttribute(
+      "href",
+      "/products/lip-oil?variant=pink",
+    );
+    expect(slider.getByRole("button", { name: "Next variant" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
+    expect(
+      within(screen.getByRole("dialog", { name: "Cart" })).getByText("Lip Oil · Cherry"),
+    ).toBeInTheDocument();
   });
 
   it("links the header categories to their own pages alongside the featured section", () => {

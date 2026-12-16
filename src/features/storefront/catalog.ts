@@ -53,17 +53,25 @@ export type Product = {
   }[];
   cmsVariants?: {
     sku: string;
+    name?: string;
     options: { name: string; value: string }[];
     price: number;
     compareAt: number | null;
     stock: number;
     netQuantity: number | null;
     unit: string;
-    image: { url: string; alt: string };
+    image?: { url: string; alt: string; decorative?: boolean };
+    images?: NonNullable<Product["cmsImages"]>;
   }[];
   bundle?: {
     compareAt: number;
-    items: { name: string; shade: string; price: number; image: string | StaticImageData; alt?: string }[];
+    items: {
+      name: string;
+      shade: string;
+      price: number;
+      image: string | StaticImageData;
+      alt?: string;
+    }[];
   };
 };
 

@@ -1,6 +1,7 @@
 import { reviewNewestFirst } from "./review-date";
 import type { Product } from "./catalog";
 import type { CmsRecord } from "./cms-context";
+import { variantPrimaryImage } from "./product-variants";
 type BundleItemData = {
   name: string;
   shade: string;
@@ -10,8 +11,12 @@ type BundleItemData = {
 export function toProduct(record: CmsRecord, records: CmsRecord[]): Product {
   const data = record.data,
     brand = records.find((r) => r.id === data["brandId"]),
-    variants = data["variants"] ?? [],
-    first = variants[0];
+    variants: NonNullable<Product["cmsVariants"]> = data["variants"] ?? [],
+    first = variants[0],
+    images: NonNullable<Product["cmsImages"]> = (data["images"] ?? []).filter(
+      (image: { url: string }) => image.url,
+    ),
+    variantImage = variants.map(variantPrimaryImage).find(Boolean);
   return {
     id: record.slug,
     name: data["name"],
@@ -19,7 +24,7 @@ export function toProduct(record: CmsRecord, records: CmsRecord[]): Product {
     tag: data["badge"] === "NEW" || data["badge"] === "BESTSELLER" ? data["badge"] : null,
     code: first?.sku ?? record.slug,
     price: first?.price ?? 0,
-    image: data["images"]?.[0]?.url ?? "",
+    image: images[0]?.url ?? variantImage?.url ?? "",
     brand: brand?.data["name"],
     featured: Boolean(data["featured"]),
     qualityType: data["qualityType"] ?? "",
@@ -51,7 +56,7 @@ export function toProduct(record: CmsRecord, records: CmsRecord[]): Product {
       }))
       .sort(reviewNewestFirst),
     cmsVariants: variants,
-    cmsImages: data["images"],
+    cmsImages: images.length || !variantImage ? images : [variantImage],
     fullDescription: data["description"],
     specifications: (data["specifications"] ?? []).filter(
       (item: { name: string; value: string }) => item.name.trim() && item.value.trim(),
