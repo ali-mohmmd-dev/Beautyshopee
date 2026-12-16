@@ -1,40 +1,32 @@
 "use client";
 
-import { useCms } from "../cms-context";
-import { useSectionContent } from "../cms-context";
-import Image, { type StaticImageData } from "next/image";
-import eyesImage from "@/assets/categories-pink/eyes.webp";
-import faceImage from "@/assets/categories-pink/face.webp";
-import lipsImage from "@/assets/categories-pink/lips.webp";
-import looksImage from "@/assets/categories-pink/looks.webp";
-import nailsImage from "@/assets/categories-pink/nails.webp";
-import { CATEGORIES } from "../catalog";
-
-const categoryCardImages = new Map<string, StaticImageData>([
-  ["face", faceImage],
-  ["eyes", eyesImage],
-  ["lips", lipsImage],
-  ["nails", nailsImage],
-  ["looks", looksImage],
-]);
+import { useCms, useSectionContent } from "../cms-context";
+import Image from "next/image";
 
 export function CategoryGrid() {
   const content = useSectionContent("category-grid");
-
   const records = useCms();
-  const categories = records.length
-    ? records
-        .filter((record) => record.kind === "categories" && record.data["image"]?.url)
-        .map((record) => ({
-          name: record.data["name"] as string,
-          image: record.data["image"].url as string,
-          slug: record.slug,
-          alt: record.data["image"].decorative ? "" : (record.data["image"].alt as string),
-        }))
-    : CATEGORIES.map((item) => {
-        const slug = item.name.toLowerCase();
-        return { ...item, slug, image: categoryCardImages.get(slug) ?? item.image, alt: item.name };
-      });
+  const assignedCategoryIds = new Set(
+    records.flatMap((record): string[] => {
+      const categoryIds = record.data["categoryIds"];
+      return record.kind === "products" && Array.isArray(categoryIds) ? categoryIds : [];
+    }),
+  );
+  const categories = records
+    .filter(
+      (record) =>
+        record.kind === "categories" &&
+        assignedCategoryIds.has(record.id) &&
+        record.data["image"]?.url,
+    )
+    .map((record) => ({
+      name: record.data["name"] as string,
+      image: record.data["image"].url as string,
+      slug: record.slug,
+      alt: record.data["image"].decorative ? "" : (record.data["image"].alt as string),
+    }));
+  if (!categories.length) return null;
+
   return (
     <section
       id="categories"
