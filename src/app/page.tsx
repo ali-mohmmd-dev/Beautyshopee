@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { BrandPillars } from "@/features/storefront/components/brand-pillars";
 import { BundleShowcase } from "@/features/storefront/components/bundle-showcase";
 import { CategoryGrid } from "@/features/storefront/components/category-grid";
-import { CategorySlider } from "@/features/storefront/components/category-slider";
 import { EditorialSpotlight } from "@/features/storefront/components/editorial-spotlight";
 import { Hero } from "@/features/storefront/components/hero";
 import { PopularBrands } from "@/features/storefront/components/popular-brands";
@@ -35,7 +34,6 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      {/* <CategorySlider /> */}
       <CategoryGrid />
       <ShopByConcern />
       <ProductCarousel />

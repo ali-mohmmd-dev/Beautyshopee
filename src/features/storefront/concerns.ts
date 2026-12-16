@@ -2,7 +2,6 @@ import type { CmsRecord } from "./cms-context";
 export const defaultConcernSection = {
   enabled: true,
   heading: "Shop by concern",
-  text: "Find the right care for your everyday needs.",
   concernIds: [] as string[],
 };
 export function concernSectionSettings(records: CmsRecord[]) {

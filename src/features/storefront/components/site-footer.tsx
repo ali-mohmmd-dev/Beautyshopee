@@ -1,7 +1,7 @@
 "use client";
 
 import { useSectionContent } from "../cms-context";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { FooterContent } from "./footer-content";
 import Link from "next/link";
 import bundleImg from "@/assets/bundle.jpg";
@@ -13,7 +13,6 @@ import blushImg from "@/assets/product-blush.jpg";
 import trioImg from "@/assets/product-trio.jpg";
 import lipOilImg from "@/assets/product-lip.jpg";
 import { STORE } from "../store-info";
-import { NewsletterForm } from "./newsletter-form";
 
 const STRIP = [
   { src: blushImg, alt: "Blush compacts" },
@@ -41,11 +40,11 @@ export function SiteFooter() {
     <footer className="bg-background">
       <div className="grid grid-cols-4 sm:grid-cols-8">
         {(
-          content.settings?.["footerImages"]?.map((image: any) => ({
+          content.settings?.["footerImages"]?.map((image: { url: string; alt: string; decorative?: boolean }) => ({
             src: image.url,
             alt: image.decorative ? "" : image.alt,
           })) ?? STRIP
-        ).map((thumb: { src: any; alt: string }) => (
+        ).map((thumb: { src: string | StaticImageData; alt: string }) => (
           <Image
             key={thumb.alt}
             src={thumb.src}
@@ -58,18 +57,7 @@ export function SiteFooter() {
         ))}
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-4 py-8 sm:gap-x-12 sm:px-6 sm:py-16 md:grid-cols-4 lg:py-20">
-        <div className="max-md:col-span-2">
-          <h3 className="text-[11px] font-semibold">
-            {content.settings?.["newsletterHeading"] ?? content.text("text-0", "Beauty letter")}
-          </h3>
-          <p className="mt-4 text-sm font-light leading-[1.4] text-muted-foreground">
-            {content.settings?.["newsletterText"] ??
-              content.text("text-1", "New arrivals, offers and restocks — straight to your inbox.")}
-          </p>
-          <NewsletterForm />
-        </div>
-
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-4 py-8 sm:gap-x-12 sm:px-6 sm:py-16 md:grid-cols-3 lg:py-20">
         <div>
           <h3 className="text-[11px] font-semibold">{content.text("text-2", "Store & contact")}</h3>
           <p className="mt-3 text-sm font-medium">{storeName}</p>

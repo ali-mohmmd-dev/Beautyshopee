@@ -46,14 +46,12 @@ export function ShopByConcern() {
       className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-20 lg:pb-28"
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 id="concern-section-title" className="font-display text-3xl font-medium sm:text-5xl">
-            {config.heading}
-          </h2>
-          {config.text && (
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">{config.text}</p>
-          )}
-        </div>
+        <h2
+          id="concern-section-title"
+          className="max-w-2xl font-display text-3xl font-medium sm:text-5xl"
+        >
+          {config.heading}
+        </h2>
         <div className="flex shrink-0 gap-1">
           <button
             type="button"

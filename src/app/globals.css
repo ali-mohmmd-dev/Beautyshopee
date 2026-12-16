@@ -314,7 +314,7 @@
   #main-content > .hero-viewport ~ #featured {
     padding-bottom: 100px;
   }
-  #main-content > .hero-viewport ~ section[aria-label="Popular brands"] {
+  #main-content > .hero-viewport ~ #popular-brands {
     margin-block: 76px;
   }
   #main-content > .hero-viewport ~ #bundle + section {

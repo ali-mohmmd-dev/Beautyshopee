@@ -47,7 +47,7 @@ describe("Shop by concern", () => {
       homeConcerns([concern("dry"), product("oil", ["dry"]), settings({ enabled: false })]),
     ).toEqual([]);
   });
-  it("renders editable heading and links below the images without adding an empty section", () => {
+  it("renders the editable heading and concern links without a subtitle or empty section", () => {
     const records = [
       concern("dry-hair"),
       product("oil", ["dry-hair"]),
@@ -63,7 +63,7 @@ describe("Shop by concern", () => {
       "href",
       "/concerns/dry-hair",
     );
-    expect(screen.getByText("Choose your routine")).toBeInTheDocument();
+    expect(screen.queryByText("Choose your routine")).not.toBeInTheDocument();
     rerender(
       <CmsProvider records={[]}>
         <ShopByConcern />

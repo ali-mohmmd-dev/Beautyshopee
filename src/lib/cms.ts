@@ -40,7 +40,9 @@ export const getCms = cache(async () => {
     | undefined;
   const homepagePreview = homepageDraft?.["homepageEditor"]?.preview;
   return records.map(({ draft, ...record }) => {
-    const data = { ...(homepagePreview?.[record.id] ?? (draft as Prisma.JsonObject)) };
+    const catalogRecord = ["products", "categories", "concerns", "brands"].includes(record.kind);
+    const preview = catalogRecord ? undefined : homepagePreview?.[record.id];
+    const data = { ...(preview ?? (draft as Prisma.JsonObject)) };
     if (record.id === homepage?.id) delete data["homepageEditor"];
     return { ...record, data };
   });

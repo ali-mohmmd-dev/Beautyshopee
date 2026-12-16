@@ -1,8 +1,6 @@
 "use client";
 
 import { useSectionContent } from "../cms-context";
-import { MapPin, ShoppingBag, Star, Truck } from "lucide-react";
-import { STORE } from "../store-info";
 
 const PILLARS = [
   {
@@ -46,38 +44,5 @@ export function BrandPillars() {
         ))}
       </div>
     </section>
-  );
-}
-
-export function OffersBand() {
-  const content = useSectionContent("brand-pillars");
-
-  return (
-    <aside
-      id="offers"
-      aria-label={content.text("aria-label-0", "Shopping information")}
-      className="border-b hairline bg-background"
-    >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 text-xs text-foreground/80 sm:px-6">
-        <span className="flex items-center gap-2">
-          <ShoppingBag size={14} className="text-foreground" aria-hidden="true" />
-          {content.text("text-1", "In-store shopping & testers")}
-        </span>
-        <span className="flex items-center gap-2">
-          <Truck size={14} className="text-foreground" aria-hidden="true" />
-          {content.text("text-2", "Delivery available · Free above ₹999")}
-        </span>
-        <span className="flex items-center gap-2">
-          <MapPin size={14} className="text-foreground" aria-hidden="true" />
-          {content.text("text-3", "1st Floor, New Bus Stand,")}
-          {STORE.city}
-        </span>
-        <span className="flex items-center gap-1.5 font-medium text-foreground">
-          <Star size={13} className="fill-foreground text-foreground" aria-hidden="true" />
-          {STORE.rating} ({STORE.reviewCount}
-          {content.text("text-4", "reviews)")}
-        </span>
-      </div>
-    </aside>
   );
 }

@@ -13,8 +13,11 @@ const brandLogos = [
 export function PopularBrands() {
   const records = useCms();
   const content = useSectionContent("popular-brands");
+  const heading = content.text("text-0", "Popular brands").trim() || "Popular brands";
   const featuredBrands = records
-    .filter((record) => record.kind === "brands" && record.data["featured"] && !record.data["sample"])
+    .filter(
+      (record) => record.kind === "brands" && record.data["featured"] && !record.data["sample"],
+    )
     .map((record) => ({
       name: record.data["name"] as string,
       image: record.data["logo"]?.url || "",
@@ -26,9 +29,9 @@ export function PopularBrands() {
     featuredBrands.length
       ? featuredBrands
       : brandLogos.map(({ slug, name }) => ({
-          name: content.text("text-" + slug, name).trim(),
-          image: content.image("image-" + slug, "/brands/" + slug + ".svg"),
-          alt: content.imageAlt("image-" + slug, name),
+          name,
+          image: "/brands/" + slug + ".svg",
+          alt: name,
         }));
 
   const imageSlides = slides.filter((slide) => Boolean(slide.image));
@@ -40,7 +43,17 @@ export function PopularBrands() {
   ).flat();
 
   return (
-    <section aria-label="Popular brands" className="my-10 sm:my-20 lg:my-28">
+    <section
+      id="popular-brands"
+      aria-labelledby="popular-brands-heading"
+      className="my-10 sm:my-20 lg:my-28"
+    >
+      <h2
+        id="popular-brands-heading"
+        className="mx-auto mb-5 max-w-7xl px-4 font-display text-3xl font-medium sm:mb-8 sm:px-6 sm:text-5xl"
+      >
+        {heading}
+      </h2>
       <div className="brand-marquee overflow-hidden">
         <div className="brand-marquee-track flex w-max gap-8 [--brand-gap:2rem] sm:gap-12 sm:[--brand-gap:3rem]">
           {[false, true].map((duplicate) => (

@@ -32,7 +32,7 @@ Open [localhost:3000](http://localhost:3000).
 | `src/assets` and `public` | Imported storefront images and publicly served files            |
 | `src/test`                | Vitest setup and storefront tests                               |
 
-Add routes under `src/app` and put feature-specific logic under `src/features`. The homepage composes storefront sections, with client components for search, cart, wishlist, and the newsletter form. Checkout and newsletter submissions are local UI flows.
+Add routes under `src/app` and put feature-specific logic under `src/features`. The homepage composes storefront sections, with client components for search, cart, and wishlist. Checkout is a local UI flow.
 
 ## Deployment
 
