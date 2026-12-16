@@ -3,12 +3,12 @@ import { toProduct } from "@/features/storefront/cms-product";
 import { VariantPicker } from "@/features/storefront/components/variant-picker";
 import { DescriptionText } from "@/features/storefront/components/description-text";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Truck } from "lucide-react";
 import { CATALOG, getProduct, inr, type Product } from "@/features/storefront/catalog";
 import { ProductActions } from "@/features/storefront/components/product-actions";
+import { ProductImageSlider } from "@/features/storefront/components/product-image-slider";
 import { ProductReviews } from "@/features/storefront/components/product-reviews";
 import { ProductSlider } from "@/features/storefront/components/product-slider";
 
@@ -71,17 +71,11 @@ export default async function ProductPage({ params }: Props) {
         <ArrowLeft size={14} aria-hidden="true" /> Back to products
       </Link>
       <div className="mt-2 grid items-start gap-5 sm:mt-6 sm:gap-8 lg:grid-cols-2 lg:gap-16">
-        <Image
-          src={product.image}
-          alt={
-            product.cmsImages?.[0]?.decorative ? "" : product.cmsImages?.[0]?.alt || product.name
-          }
-          width={1200}
-          height={1200}
-          sizes="(min-width: 1280px) 585px, (min-width: 1024px) 50vw, 100vw"
-          loading="eager"
-          fetchPriority="high"
-          className="aspect-[5/4] w-full bg-secondary object-cover sm:aspect-square"
+        <ProductImageSlider
+          key={product.id}
+          image={product.image}
+          images={product.cmsImages}
+          name={product.name}
         />
         <section className="lg:py-8">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
@@ -160,28 +154,6 @@ export default async function ProductPage({ params }: Props) {
         <section className={detailSection}>
           <h2 className="font-display text-3xl font-medium">Product details</h2>
           <DescriptionText text={product.fullDescription} />
-        </section>
-      )}
-      {product.cmsImages && product.cmsImages.length > 1 && (
-        <section className={detailSection}>
-          <h2 className="font-display text-3xl">Product gallery</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4">
-            {product.cmsImages.slice(1).map((image, index) => (
-              <figure key={index}>
-                <Image
-                  src={image.url}
-                  alt={image.decorative ? "" : image.alt}
-                  width={800}
-                  height={800}
-                  className="w-full"
-                />
-                {image.caption && <figcaption className="mt-2 text-sm">{image.caption}</figcaption>}
-                {image.imageText && (
-                  <p className="mt-2 text-sm text-muted-foreground">{image.imageText}</p>
-                )}
-              </figure>
-            ))}
-          </div>
         </section>
       )}
       <section aria-labelledby="product-reviews-title" className={detailSection}>
