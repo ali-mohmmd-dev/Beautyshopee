@@ -21,7 +21,8 @@ export function VariantPicker({ product, variant }: { product: Product; variant:
     const rowBounds = row.getBoundingClientRect();
     const cardBounds = card.getBoundingClientRect();
     if (cardBounds.left < rowBounds.left) row.scrollLeft += cardBounds.left - rowBounds.left;
-    if (cardBounds.right > rowBounds.right) row.scrollLeft += cardBounds.right - rowBounds.right;
+    const rightEdge = rowBounds.left + row.clientWidth;
+    if (cardBounds.right > rightEdge) row.scrollLeft += cardBounds.right - rightEdge;
   }, [variant.sku]);
 
   function scroll(direction: number) {
@@ -83,7 +84,7 @@ export function VariantPicker({ product, variant }: { product: Product; variant:
           <ul
             id="product-variants"
             ref={track}
-            className="mt-2 flex w-full min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain"
+            className="mt-2 flex w-full min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain"
           >
             {variants.map((item, index) => {
               const selected = variant.sku === item.sku;
