@@ -53,34 +53,29 @@ export function VariantPicker({ product, variant }: { product: Product; variant:
         {variant.stock > 0 ? "Add to cart" : "Out of stock"}
       </button>
       {variants.length > 1 && (
-        <section className="mt-4 min-w-0" aria-labelledby="product-variants-title">
-          <div className="flex items-center justify-between">
-            <h2 id="product-variants-title" className="text-sm font-medium">
-              Variants
-            </h2>
-            {variants.length > 5 && (
-              <div className="flex">
-                <button
-                  type="button"
-                  className="touch-target"
-                  aria-label="Previous variant"
-                  aria-controls="product-variants"
-                  onClick={() => scroll(-1)}
-                >
-                  <ChevronLeft size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="touch-target"
-                  aria-label="Next variant"
-                  aria-controls="product-variants"
-                  onClick={() => scroll(1)}
-                >
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </div>
+        <section className="mt-4 min-w-0" aria-label="Variants">
+          {variants.length > 5 && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="touch-target"
+                aria-label="Previous variant"
+                aria-controls="product-variants"
+                onClick={() => scroll(-1)}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="touch-target"
+                aria-label="Next variant"
+                aria-controls="product-variants"
+                onClick={() => scroll(1)}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <ul
             id="product-variants"
             ref={track}

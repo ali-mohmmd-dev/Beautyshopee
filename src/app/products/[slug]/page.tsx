@@ -5,7 +5,7 @@ import { DescriptionText } from "@/features/storefront/components/description-te
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Truck } from "lucide-react";
+import { MapPin, Truck } from "lucide-react";
 import { CATALOG, getProduct, inr, type Product } from "@/features/storefront/catalog";
 import { ProductActions } from "@/features/storefront/components/product-actions";
 import { ProductImageSlider } from "@/features/storefront/components/product-image-slider";
@@ -72,12 +72,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6 sm:pb-20 sm:pt-8 lg:pb-28">
-      <Link
-        href="/products"
-        className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground sm:min-h-0 sm:text-xs"
-      >
-        <ArrowLeft size={14} aria-hidden="true" /> Back to products
-      </Link>
       <div className="mt-2 grid items-start gap-5 sm:mt-6 sm:gap-8 lg:grid-cols-2 lg:gap-16">
         <ProductImageSlider
           key={variant?.sku ?? product.id}

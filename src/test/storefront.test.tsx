@@ -83,6 +83,7 @@ describe("Product pages", () => {
 
     rerender(<StorefrontShell>{detailPage}</StorefrontShell>);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Silk Lip Oil");
+    expect(screen.queryByRole("link", { name: "Back to products" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
 
     const cart = within(screen.getByRole("dialog", { name: "Cart" }));
@@ -136,6 +137,7 @@ describe("Product pages", () => {
       within(screen.getByRole("region", { name: "Product images" })).getByText("1 / 3"),
     ).toBeInTheDocument();
     const slider = within(screen.getByRole("region", { name: "Variants" }));
+    expect(slider.queryByRole("heading", { name: "Variants" })).not.toBeInTheDocument();
     expect(slider.getAllByRole("link")).toHaveLength(6);
     expect(slider.getByRole("link", { name: "Cherry" })).toHaveAttribute("aria-current", "page");
     expect(slider.getByRole("link", { name: "Pink" })).toHaveAttribute(
