@@ -36,7 +36,8 @@ export function ProductCarousel() {
     >
       <ProductSlides
         products={featured}
-        sizes="(min-width: 1280px) 395px, (min-width: 640px) 33vw, 50vw"
+        className="lg:w-[calc((100%-4.5rem)/4)]"
+        sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
       />
     </HomeCarousel>
   );

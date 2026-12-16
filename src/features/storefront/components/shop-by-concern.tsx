@@ -25,7 +25,7 @@ export function ShopByConcern() {
         return (
           <li
             key={concern.id}
-            className="w-[calc((100%-1.5rem)/2.5)] shrink-0 snap-start sm:w-[calc((100%-3rem)/3)]"
+            className="w-[calc((100%-1.5rem)/2.5)] shrink-0 snap-start sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)]"
           >
             <Link
               href={"/concerns/" + concern.slug}
@@ -38,7 +38,7 @@ export function ShopByConcern() {
                     alt={image.decorative ? "" : image.alt || concern.data["name"]}
                     width={600}
                     height={600}
-                    sizes="(min-width: 1280px) 395px, (min-width: 640px) 33vw, 40vw"
+                    sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 40vw"
                     className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                   />
                 </div>
