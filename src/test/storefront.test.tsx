@@ -3,11 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import ProductsPage from "@/app/products/page";
 import ProductPage from "@/app/products/[slug]/page";
+import CategoryPage from "@/app/categories/[slug]/page";
+import { CmsProvider, type CmsRecord } from "@/features/storefront/cms-context";
 import { StorefrontShell } from "@/features/storefront/components/storefront-shell";
+import { getCms } from "@/lib/cms";
 
 // Vitest loads JPEGs as URLs. Next.js supplies dimensions and image optimization.
 vi.mock("@/lib/cms", () => ({
-  getCms: async () => [],
+  getCms: vi.fn(async () => []),
   cmsMetadata: async (_slug: string, fallback: unknown) => fallback,
 }));
 vi.mock("next/image", () => ({
@@ -16,6 +19,23 @@ vi.mock("next/image", () => ({
     props: { ...props, src: typeof src === "string" ? src : src.src },
   }),
 }));
+
+const categoryRecords: CmsRecord[] = [
+  { id: "face", kind: "categories", slug: "face", data: { name: "Face" } },
+  { id: "lips", kind: "categories", slug: "lips", data: { name: "Lips" } },
+  {
+    id: "blush",
+    kind: "products",
+    slug: "blush-collection",
+    data: { name: "Blush Collection", categoryIds: ["face"], featured: true },
+  },
+  {
+    id: "lip-oil",
+    kind: "products",
+    slug: "silk-lip-oil",
+    data: { name: "Silk Lip Oil", categoryIds: ["lips"], featured: true },
+  },
+];
 
 describe("Storefront home page", () => {
   it("renders the storefront and adds a featured product to the cart", () => {
@@ -66,15 +86,20 @@ describe("Product pages", () => {
     expect(cart.getByText("Cart (2)")).toBeInTheDocument();
   });
 
-  it("does not filter the home page featured section when clicking a header category", () => {
+  it("links the header categories to their own pages alongside the featured section", () => {
     render(
-      <StorefrontShell>
-        <HomePage />
-      </StorefrontShell>,
+      <CmsProvider records={categoryRecords}>
+        <StorefrontShell>
+          <HomePage />
+        </StorefrontShell>
+      </CmsProvider>,
     );
 
     const nav = screen.getByRole("navigation", { name: "Category navigation slider" });
-    fireEvent.click(within(nav).getByRole("link", { name: /Lips/i }));
+    expect(within(nav).getByRole("link", { name: "Lips" })).toHaveAttribute(
+      "href",
+      "/categories/lips",
+    );
 
     const featured = document.getElementById("featured");
     if (!featured) throw new Error("Expected #featured section on home page");
@@ -85,19 +110,23 @@ describe("Product pages", () => {
     expect(within(featured).getByRole("heading", { name: "Silk Lip Oil" })).toBeInTheDocument();
   });
 
-  it("filters products when clicking a category slider link", () => {
+  it("shows assigned products at the destination of each category slider link", async () => {
+    vi.mocked(getCms).mockResolvedValueOnce(categoryRecords);
+    const categoryPage = await CategoryPage({ params: Promise.resolve({ slug: "face" }) });
     render(
-      <StorefrontShell>
-        <ProductsPage />
-      </StorefrontShell>,
+      <CmsProvider records={categoryRecords}>
+        <StorefrontShell>{categoryPage}</StorefrontShell>
+      </CmsProvider>,
     );
 
     const nav = screen.getByRole("navigation", { name: "Category navigation slider" });
-    const faceLink = within(nav).getByRole("link", { name: /Face/i });
-    expect(faceLink).toHaveAttribute("href", "/products?q=face");
-
-    fireEvent.click(faceLink);
-    expect(screen.getByRole("status")).toHaveTextContent("4 products");
-    expect(screen.getByRole("searchbox", { name: "Filter products" })).toHaveValue("face");
+    expect(within(nav).getByRole("link", { name: "Face" })).toHaveAttribute(
+      "href",
+      "/categories/face",
+    );
+    const category = within(screen.getByRole("main"));
+    expect(category.getByRole("heading", { name: "Face" })).toBeInTheDocument();
+    expect(category.getByRole("link", { name: "Blush Collection" })).toBeInTheDocument();
+    expect(category.queryByRole("link", { name: "Silk Lip Oil" })).not.toBeInTheDocument();
   });
 });

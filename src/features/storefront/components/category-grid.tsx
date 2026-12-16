@@ -1,24 +1,13 @@
 "use client";
 
 import { useCms, useSectionContent } from "../cms-context";
+import { categoriesWithProducts } from "../cms-categories";
 import Image from "next/image";
 
 export function CategoryGrid() {
   const content = useSectionContent("category-grid");
-  const records = useCms();
-  const assignedCategoryIds = new Set(
-    records.flatMap((record): string[] => {
-      const categoryIds = record.data["categoryIds"];
-      return record.kind === "products" && Array.isArray(categoryIds) ? categoryIds : [];
-    }),
-  );
-  const categories = records
-    .filter(
-      (record) =>
-        record.kind === "categories" &&
-        assignedCategoryIds.has(record.id) &&
-        record.data["image"]?.url,
-    )
+  const categories = categoriesWithProducts(useCms())
+    .filter((record) => record.data["image"]?.url)
     .map((record) => ({
       name: record.data["name"] as string,
       image: record.data["image"].url as string,
