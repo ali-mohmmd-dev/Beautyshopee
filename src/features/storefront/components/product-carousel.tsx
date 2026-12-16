@@ -1,10 +1,10 @@
 "use client";
 
-import { useCatalog, useCms } from "../cms-context";
-import { useSectionContent } from "../cms-context";
+import { useCatalog, useCms, useSectionContent } from "../cms-context";
 import Link from "next/link";
 import { PRODUCTS } from "../catalog";
-import { ProductSlider } from "./product-slider";
+import { HomeCarousel } from "./home-carousel";
+import { ProductSlides } from "./product-slider";
 
 export function ProductCarousel() {
   const content = useSectionContent("product-carousel");
@@ -18,23 +18,26 @@ export function ProductCarousel() {
     ? catalog.filter((product) => featuredIds.includes(product.id))
     : catalog;
   return (
-    <section
+    <HomeCarousel
       id="featured"
-      className="mx-auto max-w-7xl overflow-x-clip px-4 pb-10 sm:px-6 sm:pb-20 lg:pb-28"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:items-end sm:gap-4">
-        <h2 className="font-display text-3xl font-medium sm:text-5xl">
-          {content.text("text-0", "Featured this week")}
-        </h2>
+      heading={content.text("text-0", "Featured this week")}
+      itemLabel="product"
+      itemCount={featured.length}
+      className="pb-10 sm:pb-20 lg:pb-28"
+      trackClassName="mt-5 gap-3 sm:mt-12 sm:gap-6"
+      actions={
         <Link
           href={content.text("href-1", "/products")}
           className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 sm:min-h-0 sm:text-xs"
         >
           {content.text("text-2", "View all products")}
         </Link>
-      </div>
-
-      <ProductSlider products={featured} />
-    </section>
+      }
+    >
+      <ProductSlides
+        products={featured}
+        sizes="(min-width: 1280px) 395px, (min-width: 640px) 33vw, 50vw"
+      />
+    </HomeCarousel>
   );
 }

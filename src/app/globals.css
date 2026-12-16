@@ -275,6 +275,19 @@
   }
 }
 
+.home-carousel-track {
+  --carousel-gutter: 1rem;
+  padding-inline: var(--carousel-gutter);
+  scroll-padding-inline: var(--carousel-gutter);
+}
+
+@media (min-width: 40rem) {
+  .home-carousel-track {
+    /* Align the first card with the 80rem heading container. */
+    --carousel-gutter: max(1.5rem, calc((100% - 77rem) / 2));
+  }
+}
+
 /* Mobile homepage rhythm: account for both section padding and sibling margins. */
 @media (width < 40rem) {
   #main-content > .hero-viewport ~ section {
