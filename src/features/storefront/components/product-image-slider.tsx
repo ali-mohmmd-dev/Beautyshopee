@@ -27,9 +27,7 @@ export function ProductImageSlider({
   images?: Product["cmsImages"];
   name: string;
 }) {
-  const slides = images?.length
-    ? images
-    : [{ url: image, alt: name, caption: "", imageText: "", decorative: false }];
+  const slides = images?.length ? images : [{ url: image, alt: name, decorative: false }];
   const [index, setIndex] = useState(0);
   const [autoplay, setAutoplay] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
@@ -40,7 +38,6 @@ export function ProductImageSlider({
   );
   const count = slides.length;
   const activeIndex = index % count;
-  const activeSlide = slides[activeIndex];
   const playing = autoplay ?? !reducedMotion;
 
   useEffect(() => {
@@ -128,10 +125,6 @@ export function ProductImageSlider({
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
-      )}
-      {activeSlide?.caption && <p className="mt-2 text-sm">{activeSlide.caption}</p>}
-      {activeSlide?.imageText && (
-        <p className="mt-2 text-sm text-muted-foreground">{activeSlide.imageText}</p>
       )}
     </div>
   );

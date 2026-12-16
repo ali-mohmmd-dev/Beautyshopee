@@ -8,7 +8,13 @@ afterEach(() => {
 
 const images = [
   { url: "/front.webp", alt: "Front", caption: "", imageText: "", decorative: false },
-  { url: "/back.webp", alt: "Back", caption: "Back of the box", imageText: "", decorative: false },
+  {
+    url: "/back.webp",
+    alt: "Back",
+    caption: "Back of the box",
+    imageText: "Packaging details",
+    decorative: false,
+  },
 ];
 
 it("rotates and loops through product photos, with manual navigation while paused", () => {
@@ -17,7 +23,8 @@ it("rotates and loops through product photos, with manual navigation while pause
   expect(screen.getByRole("img", { name: "Front" })).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(5000));
   expect(screen.getByRole("img", { name: "Back" })).toBeInTheDocument();
-  expect(screen.getByText("Back of the box")).toBeInTheDocument();
+  expect(screen.queryByText("Back of the box")).not.toBeInTheDocument();
+  expect(screen.queryByText("Packaging details")).not.toBeInTheDocument();
   act(() => vi.advanceTimersByTime(5000));
   expect(screen.getByRole("img", { name: "Front" })).toBeInTheDocument();
 
